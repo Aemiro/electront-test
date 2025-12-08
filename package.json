@@ -1,6 +1,6 @@
 {
   "name": "electrontest",
-  "version": "1.0.4",
+  "version": "1.0.5",
   "description": "",
   "main": "main.js",
   "build": {
@@ -8,6 +8,14 @@
     "productName": "ElectronTestApp",
     "win": {
       "target": "nsis"
+    },
+    "nsis": {
+      "oneClick": false,
+      "perMachine": false,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true,
+      "shortcutName": "ElectronTestApp"
     },
     "directories": {
       "output": "dist"
