@@ -1,5 +1,8 @@
-const { app, BrowserWindow } = require('electron/main')
+const { app, BrowserWindow, ipcMain } = require('electron/main')
 const path = require('node:path')
+const { autoUpdater, AppUpdater } = require('electron-updater');
+autoUpdater.autoDownload = false;
+autoUpdater.autoInstallOnAppQuit = true;
 const createWindow = () => {
     const win = new BrowserWindow({
         width: 800,
@@ -11,7 +14,12 @@ const createWindow = () => {
 
     win.loadFile('index.html')
 }
-
+ipcMain.handle('get-app-version', () => {
+    console.log('IPC Main: Getting app version')
+    const version = app.getVersion();
+    console.log(`IPC Main: App version is ${version}`);
+    return version;
+});
 app.whenReady().then(() => {
     createWindow()
 
@@ -20,8 +28,25 @@ app.whenReady().then(() => {
             createWindow()
         }
     })
+    setTimeout(() => {
+        autoUpdater.checkForUpdatesAndNotify();
+    }, 2000);
+})
+// auto updater events
+autoUpdater.on('update-available', () => {
+    autoUpdater.downloadUpdate();
+    console.log('Update available. Downloading...');
 })
 
+autoUpdater.on('update-downloaded', () => {
+    console.log('Update downloaded. It will be installed on quit.');
+})
+autoUpdater.on('update-not-available', () => {
+    console.log('No updates available.');
+});
+autoUpdater.on('error', (err) => {
+    console.error('Error in auto-updater:', err);
+});
 app.on('window-all-closed', () => {
     if (process.platform !== 'darwin') {
         app.quit()
