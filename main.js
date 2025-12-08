@@ -1,8 +1,11 @@
 const { app, BrowserWindow, ipcMain } = require('electron/main')
 const path = require('node:path')
 const { autoUpdater, AppUpdater } = require('electron-updater');
+const log = require("electron-log");
 autoUpdater.autoDownload = false;
 autoUpdater.autoInstallOnAppQuit = true;
+autoUpdater.logger = log;
+log.transports.file.level = "info";
 const createWindow = () => {
     const win = new BrowserWindow({
         width: 800,
